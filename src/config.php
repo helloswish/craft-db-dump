@@ -1,30 +1,25 @@
 <?php
 /**
- * DB Dump plugin for Craft CMS 3.x/4.x
- *
- * A simple way to perform database backups in Craft CMS.
- *
- * @link      https://swishdigital.co
- * @copyright Copyright (c) 2019-2022 Swish Digital
- */
-
-/**
  * DB Dump config.php
  *
  * This file exists only as a template for the DB Dump settings.
  * It does nothing on its own.
  *
- * Don't edit this file, instead copy it to 'craft/config' as 'db-dump.php'
+ * Don't edit this file — copy it to `config/db-dump.php` in your Craft project
  * and make your changes there to override default settings.
  *
- * Once copied to 'craft/config', this file will be multi-environment aware as
- * well, so you can have different settings groups for each environment, just as
- * you do for 'general.php'
+ * Once copied to `config/`, this file is multi-environment aware, so you can
+ * have different settings groups for each environment, just as you do for
+ * `general.php`.
  */
 
 return [
+    // Secret key required for anonymous web backup requests (actions/db-dump?key=…)
+    'key' => '',
 
-    // This controls blah blah blah
-    "someAttribute" => true,
+    // Volume handle where .sql backups are stored
+    'source' => '',
 
+    // Maximum number of .sql backups to keep (null/blank = unlimited)
+    'revisions' => null,
 ];

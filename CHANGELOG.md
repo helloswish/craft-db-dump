@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## 6.0.0 - 2026-12-16
+### Added
+- Craft CMS 6 compatibility (via the host project’s `craftcms/yii2-adapter`)
+- Typed settings validation for key, volume, and revisions
+- Structured backup results for web (plain text or JSON) and console exit codes
+
+### Changed
+- **New commercial package** `helloswish/craft-db-dump` (namespace `helloswish\dbdump`); the free `swishdigital/db-dump` line is end-of-life
+- Rebuilt backup flow: authenticate → dump → save asset → prune old `.sql` files
+- Backup volume setting now stores a volume **handle** instead of a numeric ID (project-config safe); existing IDs are migrated automatically
+- Removed generator scaffolding (unused URL rules, asset bundle, example Twig variable)
+- Anonymous web endpoint uses `hash_equals()` and proper HTTP responses instead of `die()`
+- License is now proprietary (Craft Plugin Store)
+
+### Fixed
+- Old backups are pruned after a successful save, not before
+- Clearer errors when the volume or key is misconfigured
+
 ## 5.0.0 - 2024-04-26
 - Added Craft 5 compatibility
 

@@ -1,38 +1,50 @@
 <?php
 /**
- * DB Dump plugin for Craft CMS 3.x/4.x
+ * DB Dump plugin for Craft CMS
  *
- * A simple way to perform database backups in Craft CMS.
- *
- * @link      https://swishdigital.co
- * @copyright Copyright (c) 2019-2022 Swish Digital
+ * @link      https://helloswish.com
+ * @copyright Copyright (c) 2019-2026 Swish Digital
  */
 
-namespace swishdigital\dbdump\console\controllers;
+namespace helloswish\dbdump\console\controllers;
 
-use swishdigital\dbdump\DbDump;
-
-use Craft;
 use craft\console\Controller;
+use helloswish\dbdump\DbDump;
+use yii\console\ExitCode;
 
 /**
- * @author    Swish Digital
- * @package   DbDump
- * @since     3.0.0
+ * Runs database backups from the CLI.
+ *
+ * @author Swish Digital
+ * @since 4.1.0
  */
 class BackupController extends Controller
 {
-
     // Public Methods
     // =========================================================================
 
     /**
-     * @return mixed
+     * Backs up the database into the configured asset volume.
+     *
+     * @return int
+     *
+     * @author Swish Digital
+     * @since 4.1.0
      */
-    public function actionIndex()
+    public function actionIndex(): int
     {
-        echo "Running DB Dump backup...\n";
-		DbDump::$plugin->DbDumpService->backup();
-		echo "Finished DB Dump backup\n";
+        $this->stdout("Running DB Dump backup…\n");
+
+        $result = DbDump::$plugin->getBackup()->run(null, false);
+
+        if (!$result->success) {
+            $this->stderr($result->message . "\n");
+
+            return ExitCode::UNSPECIFIED_ERROR;
+        }
+
+        $this->stdout($result->message . "\n");
+
+        return ExitCode::OK;
     }
 }

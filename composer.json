@@ -1,8 +1,8 @@
 {
-    "name": "swishdigital/db-dump",
-    "description": "A simple way to perform database backups in Craft CMS 3/4.",
+    "name": "helloswish/craft-db-dump",
+    "description": "Database backups for Craft CMS 4/5/6 — store dumps in an asset volume and prune old revisions.",
     "type": "craft-plugin",
-    "version": "5.0.0",
+    "version": "6.0.0",
     "keywords": [
         "craft",
         "cms",
@@ -12,31 +12,47 @@
         "backup"
     ],
     "support": {
-        "docs": "https://github.com/helloswish/craft-db-dump/blob/master/README.md",
-        "issues": "https://github.com/helloswish/craft-db-dump/issues"
+        "email": "support@helloswish.com",
+        "docs": "https://github.com/helloswish/craft-db-dump",
+        "issues": "https://github.com/helloswish/craft-db-dump/issues",
+        "source": "https://github.com/helloswish/craft-db-dump"
     },
-    "license": "MIT",
+    "license": "proprietary",
     "authors": [
         {
             "name": "Swish Digital",
-            "homepage": "https://swishdigital.co"
+            "homepage": "https://helloswish.com"
         }
     ],
     "require": {
-        "craftcms/cms": "^4.0.0-alpha.1|^5.0.x-dev|^5.0.0"
+        "php": "^8.2",
+        "craftcms/cms": "^4.0 || ^5.0 || ^6.0"
+    },
+    "suggest": {
+        "craftcms/yii2-adapter": "Required when running on Craft CMS 6 (usually provided by the Craft 6 project skeleton)."
     },
     "autoload": {
         "psr-4": {
-          "swishdigital\\dbdump\\": "src/"
+            "helloswish\\dbdump\\": "src/"
         }
     },
     "extra": {
         "name": "DB Dump",
         "handle": "db-dump",
-        "schemaVersion": "3.0.0",
+        "developer": "Swish Digital",
+        "developerUrl": "https://helloswish.com",
+        "documentationUrl": "https://github.com/helloswish/craft-db-dump",
+        "schemaVersion": "6.0.0",
         "hasCpSettings": true,
         "hasCpSection": false,
         "changelogUrl": "https://raw.githubusercontent.com/helloswish/craft-db-dump/master/CHANGELOG.md",
-        "class": "swishdigital\\dbdump\\DbDump"
+        "class": "helloswish\\dbdump\\DbDump"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "yiisoft/yii2-composer": true,
+            "craftcms/plugin-installer": true
+        }
     }
 }

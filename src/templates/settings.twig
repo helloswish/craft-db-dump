@@ -1,73 +1,76 @@
-{# @var craft \craft\web\twig\variables\CraftVariable #}
 {#
 /**
- * DB Dump plugin for Craft CMS 3.x/4.x
- *
- * A simple way to perform database backups in Craft CMS.
- *
- * @link      https://swishdigital.co
- * @copyright Copyright (c) 2019-2022 Swish Digital
+ * DB Dump plugin settings
  */
 #}
 
 {% import "_includes/forms" as forms %}
 
-{% do view.registerAssetBundle("swishdigital\\dbdump\\assetbundles\\dbdump\\DbDumpAsset") %}
-
 {{ forms.textField({
-    label: "Key"|t,
+    label: "Key"|t('db-dump'),
     id: 'key',
     name: 'key',
-    instructions: "The key that will verify calls to the plugin. This must be set for calls to work. Use a good, random set of characters."|t,
+    instructions: "The key that verifies anonymous backup requests. Use a long, random string."|t('db-dump'),
     value: settings.key,
     autofocus: true,
+    required: true,
     errors: settings.getErrors('key')
 }) }}
 
 {{ forms.selectField({
-    label: "Assets Folder"|t,
+    label: "Backup Volume"|t('db-dump'),
     id: "source",
     name: "source",
-    instructions: "Select the assets folder to copy the backup into (works great with S3 or Google Cloud Storage sources for offsite backup)."|t,
-    options: craft.dbDump.getAllSources,
-    value: settings.source,
+    instructions: "Select the volume that should store `.sql` backups (local or remote volumes both work)."|t('db-dump'),
+    options: volumeOptions,
+    value: selectedSource,
+    required: true,
     errors: settings.getErrors('source')
 }) }}
 
 {{ forms.textField({
-    label: "Number of Old Backups to Keep"|t,
+    label: "Number of Old Backups to Keep"|t('db-dump'),
     id: 'revisions',
     name: 'revisions',
-    instructions: "Set the maximum number of backups you would like to retain. Leave blank for unlimited. * Warning * This could fill your server up!"|t,
+    instructions: "Maximum number of `.sql` backups to retain. Leave blank for unlimited."|t('db-dump'),
     value: settings.revisions,
     errors: settings.getErrors('revisions')
 }) }}
 
+<hr>
 
-{% set key = settings.key ? settings.key : '1234567890' %}
+<h2>{{ "Before You Begin"|t('db-dump') }}</h2>
 
-<hr />
+<p>{{ "Allow `.sql` uploads in your Craft config:"|t('db-dump') }}</p>
 
-<h2>Before You Begin</h2>
+{% if craftMajorVersion >= 6 %}
+    <p>{{ "In your assets config (the legacy general setting still works but is deprecated):"|t('db-dump') }}</p>
+    <pre><code>->extraAllowedFileExtensions(['sql'])</code></pre>
+{% elseif craftMajorVersion >= 5 %}
+    <p>{{ "In"|t('db-dump') }} <code>config/general.php</code> — {{ "use whichever style matches your file:"|t('db-dump') }}</p>
+    <p><strong>{{ "Fluent"|t('db-dump') }}</strong></p>
+    <pre><code>->extraAllowedFileExtensions(['sql'])</code></pre>
+    <p><strong>{{ "Array"|t('db-dump') }}</strong></p>
+    <pre><code>'extraAllowedFileExtensions' => ['sql'],</code></pre>
+{% else %}
+    <p>{{ "In"|t('db-dump') }} <code>config/general.php</code>:</p>
+    <pre><code>'extraAllowedFileExtensions' => ['sql'],</code></pre>
+{% endif %}
 
-<p>Open your config/general.php file and add<br>&nbsp;&nbsp;&nbsp;&nbsp;<code>'extraAllowedFileExtensions' => 'sql'</code><br>to either your global settings array, or the array for the environment where you want to perform backups.</p>
+<h2>{{ "Examples"|t('db-dump') }}</h2>
 
-<h2>Examples</h2>
+<p>{{ "To run a backup, send a GET or POST request to the DB Dump action URL, or use the console command."|t('db-dump') }}</p>
 
-<p>To run a backup, create a GET or a POST request to the Dump action URL.</p>
+<h3>{{ "Twig link"|t('db-dump') }}</h3>
+<code>&lt;a href="{{ "{{ actionUrl('db-dump', { key: '" ~ exampleKey ~ "' }) }}"|raw }}"&gt;Backup Now&lt;/a&gt;</code>
 
-<h3>Link to the Backup Function in a Twig Template:</h3>
+<h3>{{ "Browser / cron URL"|t('db-dump') }}</h3>
+<p><a href="{{ backupActionUrl }}" target="_blank" rel="noopener">{{ backupActionUrl }}</a></p>
 
-<code>&lt;a href=&quot;{{ "{{ actionUrl('/db-dump', { key: '" ~ key ~ "' }) }}"|raw }}&quot;&gt;Backup Now&lt;/a&gt;</code>
+<h3>{{ "Console"|t('db-dump') }}</h3>
+<code>php craft db-dump/backup</code>
 
-<h3>Trigger a Backup by Visiting a URL in your Browser:</h3>
-
-<code>{{ siteUrl }}actions/db-dump?key={{ key }}</code>
-
-<h3>Setup a CRON Job to Trigger Backups on a Regular Interval:</h3>
-
-<p>Your server CRON syntax may vary. Try either of the examples below. <i>Ensure you've set (above) the maximum number of backups to keep, unless you potentially want many, many backups.</i></p>
-
-<code>wget {{ siteUrl }}actions/db-dump?key={{ key }} >/dev/null 2>&1</code><br>
+<h3>{{ "CRON examples"|t('db-dump') }}</h3>
+<code>wget -q -O /dev/null "{{ backupActionUrl }}"</code><br>
 or<br>
-<code>curl -s -o /dev/null "{{ siteUrl }}actions/db-dump?key={{ key }}"</code>
+<code>curl -s -o /dev/null "{{ backupActionUrl }}"</code>

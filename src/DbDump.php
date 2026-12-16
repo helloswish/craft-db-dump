@@ -1,36 +1,30 @@
 <?php
 /**
- * DB Dump plugin for Craft CMS 3.x/4.x
+ * DB Dump plugin for Craft CMS
  *
- * A simple way to perform database backups in Craft CMS.
- *
- * @link      https://swishdigital.co
- * @copyright Copyright (c) 2019-2022 Swish Digital
+ * @link      https://helloswish.com
+ * @copyright Copyright (c) 2019-2026 Swish Digital
  */
 
-namespace swishdigital\dbdump;
-
-use swishdigital\dbdump\variables\DbDumpVariable;
-use swishdigital\dbdump\models\Settings;
-use swishdigital\dbdump\services\DbDumpService;
+namespace helloswish\dbdump;
 
 use Craft;
+use craft\base\Model;
 use craft\base\Plugin;
-use craft\services\Plugins;
-use craft\events\PluginEvent;
-use craft\web\UrlManager;
-use craft\web\twig\variables\CraftVariable;
-use craft\events\RegisterUrlRulesEvent;
-
-use yii\base\Event;
+use craft\helpers\App;
+use helloswish\dbdump\models\Settings;
+use helloswish\dbdump\services\Backup;
 
 /**
- * Class DbDump
+ * DB Dump plugin
  *
- * @author    Swish Digital
- * @package   DbDump
- * @since     3.0.0
+ * @property-read Backup $backup
+ * @property-read Settings $settings
  *
+ * @method Settings getSettings()
+ *
+ * @author Swish Digital
+ * @since 3.0.0
  */
 class DbDump extends Plugin
 {
@@ -40,15 +34,20 @@ class DbDump extends Plugin
     /**
      * @var DbDump
      */
-    public static $plugin;
+    public static DbDump $plugin;
 
     // Public Properties
     // =========================================================================
 
     /**
-     * @var string
+     * @inheritdoc
      */
-    public string $schemaVersion = '3.0.0';
+    public string $schemaVersion = '6.0.0';
+
+    /**
+     * @inheritdoc
+     */
+    public bool $hasCpSettings = true;
 
     // Public Methods
     // =========================================================================
@@ -56,62 +55,36 @@ class DbDump extends Plugin
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
-		if (Craft::$app->getRequest()->getIsConsoleRequest()) {
-            $this->controllerNamespace = 'swishdigital\dbdump\console\controllers';
-		}
-
         parent::init();
         self::$plugin = $this;
 
-		$this->setComponents([
-			'DbDumpService' => DbDumpService::class,
-		]);
+        if (Craft::$app->getRequest()->getIsConsoleRequest()) {
+            $this->controllerNamespace = 'helloswish\\dbdump\\console\\controllers';
+        }
 
-        Event::on(
-            UrlManager::class,
-            UrlManager::EVENT_REGISTER_SITE_URL_RULES,
-            function (RegisterUrlRulesEvent $event) {
-                $event->rules['siteActionTrigger1'] = 'db-dump/default';
-            }
-        );
-
-        Event::on(
-            UrlManager::class,
-            UrlManager::EVENT_REGISTER_CP_URL_RULES,
-            function (RegisterUrlRulesEvent $event) {
-                $event->rules['cpActionTrigger1'] = 'db-dump/default/do-something';
-            }
-        );
-
-        Event::on(
-            CraftVariable::class,
-            CraftVariable::EVENT_INIT,
-            function (Event $event) {
-                /** @var CraftVariable $variable */
-                $variable = $event->sender;
-                $variable->set('dbDump', DbDumpVariable::class);
-            }
-        );
-
-        Event::on(
-            Plugins::class,
-            Plugins::EVENT_AFTER_INSTALL_PLUGIN,
-            function (PluginEvent $event) {
-                if ($event->plugin === $this) {
-                }
-            }
-        );
+        $this->setComponents([
+            'backup' => Backup::class,
+        ]);
 
         Craft::info(
-            Craft::t(
-                'db-dump',
-                '{name} plugin loaded',
-                ['name' => $this->name]
-            ),
+            Craft::t('db-dump', '{name} plugin loaded', ['name' => $this->name]),
             __METHOD__
         );
+    }
+
+    /**
+     * Returns the backup service.
+     *
+     * @return Backup
+     *
+     * @author Swish Digital
+     * @since 6.0.0
+     */
+    public function getBackup(): Backup
+    {
+        return $this->get('backup');
     }
 
     // Protected Methods
@@ -120,7 +93,7 @@ class DbDump extends Plugin
     /**
      * @inheritdoc
      */
-    protected function createSettingsModel(): ?\craft\base\Model
+    protected function createSettingsModel(): ?Model
     {
         return new Settings();
     }
@@ -130,11 +103,73 @@ class DbDump extends Plugin
      */
     protected function settingsHtml(): ?string
     {
-        return Craft::$app->view->renderTemplate(
-            'db-dump/settings',
-            [
-                'settings' => $this->getSettings()
-            ]
-        );
+        /** @var Settings $settings */
+        $settings = $this->getSettings();
+
+        // Prefer handle in the CP even if project config still has a legacy ID
+        $selectedSource = $settings->source;
+        if ($settings->hasLegacySourceId()) {
+            $volume = $settings->getVolume();
+            $selectedSource = $volume?->handle ?? '';
+        }
+
+        $exampleKey = $settings->key !== '' ? $settings->key : 'your-secret-key';
+
+        return Craft::$app->getView()->renderTemplate('db-dump/settings', [
+            'settings' => $settings,
+            'selectedSource' => $selectedSource,
+            'volumeOptions' => $settings->getVolumeOptions(),
+            'exampleKey' => $exampleKey,
+            'backupActionUrl' => $this->_exampleBackupActionUrl($exampleKey),
+            'craftMajorVersion' => (int)Craft::$app->getVersion(),
+        ]);
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function beforeSaveSettings(): bool
+    {
+        /** @var Settings $settings */
+        $settings = $this->getSettings();
+        $settings->normalizeSourceToHandle();
+
+        return parent::beforeSaveSettings();
+    }
+
+    // Private Methods
+    // =========================================================================
+
+    /**
+     * Builds an absolute, env-resolved backup action URL for settings examples.
+     *
+     * @param string $key
+     * @return string
+     *
+     * @author Swish Digital
+     * @since 6.0.0
+     */
+    private function _exampleBackupActionUrl(string $key): string
+    {
+        $baseUrl = Craft::$app->getSites()->getPrimarySite()->getBaseUrl();
+
+        // Site base URL may still contain an unparsed `$PRIMARY_SITE_URL` token
+        if (is_string($baseUrl) && preg_match('/\$([A-Z_][A-Z0-9_]*)/', $baseUrl, $matches)) {
+            $envValue = App::env($matches[1]);
+            if (is_string($envValue) && $envValue !== '' && !str_contains($envValue, '$')) {
+                $baseUrl = $envValue;
+            }
+        }
+
+        if (!is_string($baseUrl) || $baseUrl === '' || str_contains($baseUrl, '$')) {
+            $baseUrl = App::env('PRIMARY_SITE_URL') ?: App::env('CRAFT_PRIMARY_SITE_URL') ?: '';
+        }
+
+        $baseUrl = rtrim((string)$baseUrl, '/');
+        if ($baseUrl === '') {
+            return '/actions/db-dump?key=' . rawurlencode($key);
+        }
+
+        return $baseUrl . '/actions/db-dump?key=' . rawurlencode($key);
     }
 }

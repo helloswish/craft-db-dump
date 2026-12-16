@@ -1,61 +1,71 @@
 <?php
 /**
- * DB Dump plugin for Craft CMS 3.x/4.x
+ * DB Dump plugin for Craft CMS
  *
- * A simple way to perform database backups in Craft CMS.
- *
- * @link      https://swishdigital.co
- * @copyright Copyright (c) 2019-2022 Swish Digital
+ * @link      https://helloswish.com
+ * @copyright Copyright (c) 2019-2026 Swish Digital
  */
 
-namespace swishdigital\dbdump\controllers;
-
-use swishdigital\dbdump\DbDump;
+namespace helloswish\dbdump\controllers;
 
 use Craft;
-use craft\elements\Asset;
-use craft\Request;
 use craft\web\Controller;
+use helloswish\dbdump\DbDump;
+use yii\web\Response;
 
 /**
- * @author    Swish Digital
- * @package   DbDump
- * @since     3.0.0
+ * Handles anonymous web backup requests.
+ *
+ * @author Swish Digital
+ * @since 3.0.0
  */
 class DefaultController extends Controller
 {
-
     // Protected Properties
     // =========================================================================
 
     /**
-     * @var    bool|array Allows anonymous access to this controller's actions.
-     *         The actions must be in 'kebab-case'
-     * @access protected
+     * @inheritdoc
      */
-
-    protected array|int|bool $allowAnonymous = true;
-
-
-
-    public function init(): void
-    {
-
-        parent::init();
-
-    }
+    protected array|bool|int $allowAnonymous = self::ALLOW_ANONYMOUS_LIVE;
 
     // Public Methods
     // =========================================================================
 
     /**
-     * Handle a request going to our plugin's index action URL,
-     * e.g.: actions/dbdump
+     * Runs a backup when a valid key is provided.
      *
-     * @return mixed
+     * Example: `actions/db-dump?key=…`
+     *
+     * @return Response
+     *
+     * @author Swish Digital
+     * @since 3.0.0
      */
-    public function actionIndex()
+    public function actionIndex(): Response
     {
-        DbDump::$plugin->DbDumpService->backup();
+        $key = Craft::$app->getRequest()->getParam('key');
+        $key = is_string($key) ? $key : null;
+
+        $result = DbDump::$plugin->getBackup()->run($key, true);
+
+        $status = $result->success ? 200 : 400;
+        $payload = [
+            'success' => $result->success,
+            'message' => $result->message,
+            'filename' => $result->filename,
+            'pruned' => $result->pruned,
+        ];
+
+        if (Craft::$app->getRequest()->getAcceptsJson() || Craft::$app->getRequest()->getIsAjax()) {
+            return $this->asJson($payload)->setStatusCode($status);
+        }
+
+        $response = Craft::$app->getResponse();
+        $response->format = Response::FORMAT_RAW;
+        $response->data = $result->message;
+        $response->setStatusCode($status);
+
+        return $response;
     }
 }

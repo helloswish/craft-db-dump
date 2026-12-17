@@ -4,12 +4,19 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## 6.0.0 - 2026-12-17
+## 6.0.1 - 2026-12-17
+### Added
+- Composer `replace` for `swishdigital/db-dump`
+
+### Changed
+- Restored free MIT license (`LICENSE.md` and `composer.json`)
+- Updated README and changelog for free MIT distribution and upgrading from `swishdigital/db-dump`
+
+## 6.0.0 - 2026-12-16
 ### Added
 - Craft CMS 6 compatibility (via [`craftcms/yii2-adapter`](https://craftcms.com/docs/6.x/extend/adapter.html))
 - Typed settings validation for key, volume, and revisions
 - Structured backup results for web (plain text or JSON) and console exit codes
-- Composer `replace` for `swishdigital/db-dump`
 
 ### Changed
 - Package renamed to `helloswish/craft-db-dump` (namespace `helloswish\dbdump`)
@@ -17,7 +24,6 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Backup volume setting now stores a volume **handle** instead of a numeric ID (project-config safe); existing IDs are migrated automatically
 - Removed generator scaffolding (unused URL rules, asset bundle, example Twig variable)
 - Anonymous web endpoint uses `hash_equals()` and proper HTTP responses instead of `die()`
-- Remains a free MIT-licensed plugin
 
 ### Fixed
 - Old backups are pruned after a successful save, not before

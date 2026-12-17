@@ -1,17 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
   <rect width="100" height="100" rx="16" fill="#E25B26"/>
-  <!-- Back / upper-left database -->
-  <g fill="#fff" opacity="0.92">
-    <path d="M24 30c0-3.6 7.2-6.5 16-6.5s16 2.9 16 6.5v20c0 3.6-7.2 6.5-16 6.5s-16-2.9-16-6.5V30z"/>
-    <ellipse cx="40" cy="30" rx="16" ry="6.5"/>
-    <path fill="none" stroke="#E25B26" stroke-width="2.25" stroke-linecap="round" d="M25.5 37.5c2 2.2 7.8 3.8 14.5 3.8s12.5-1.6 14.5-3.8"/>
-    <path fill="none" stroke="#E25B26" stroke-width="2.25" stroke-linecap="round" d="M25.5 44.5c2 2.2 7.8 3.8 14.5 3.8s12.5-1.6 14.5-3.8"/>
+  <!-- Database cylinder (open at bottom-right for the dump arrow) -->
+  <g stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Top cap ellipse -->
+    <ellipse cx="43.5" cy="28.5" rx="24" ry="8.5"/>
+    <!-- Left wall and bottom arc -->
+    <path d="M19.5 28.5V68.5A24 8.5 0 0 0 51.7 76.5"/>
+    <!-- Right wall (stops above arrow) -->
+    <path d="M67.5 28.5V44.5"/>
+    <!-- Middle tier arc (opens before arrow) -->
+    <path d="M19.5 48.5A24 8.5 0 0 0 53.6 56.2"/>
   </g>
-  <!-- Front / lower-right database (overlaps back) -->
-  <g fill="#fff">
-    <path d="M44 50c0-3.6 7.2-6.5 16-6.5s16 2.9 16 6.5v20c0 3.6-7.2 6.5-16 6.5s-16-2.9-16-6.5V50z"/>
-    <ellipse cx="60" cy="50" rx="16" ry="6.5"/>
-    <path fill="none" stroke="#E25B26" stroke-width="2.25" stroke-linecap="round" d="M45.5 57.5c2 2.2 7.8 3.8 14.5 3.8s12.5-1.6 14.5-3.8"/>
-    <path fill="none" stroke="#E25B26" stroke-width="2.25" stroke-linecap="round" d="M45.5 64.5c2 2.2 7.8 3.8 14.5 3.8s12.5-1.6 14.5-3.8"/>
-  </g>
+  <!-- Solid downward dump arrow -->
+  <path
+    d="M68.5 81.5 L54.5 65.5 L63 65.5 L63 53.5 L74 53.5 L74 65.5 L82.5 65.5 Z"
+    fill="#fff"
+  />
 </svg>

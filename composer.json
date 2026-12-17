@@ -2,7 +2,7 @@
     "name": "helloswish/craft-db-dump",
     "description": "Database backups for Craft CMS 4/5/6 — store dumps in an asset volume and prune old revisions.",
     "type": "craft-plugin",
-    "version": "6.0.1",
+    "version": "6.0.2",
     "keywords": [
         "craft",
         "cms",

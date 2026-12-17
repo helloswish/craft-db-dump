@@ -17,7 +17,7 @@
         "issues": "https://github.com/helloswish/craft-db-dump/issues",
         "source": "https://github.com/helloswish/craft-db-dump"
     },
-    "license": "proprietary",
+    "license": "MIT",
     "authors": [
         {
             "name": "Swish Digital",
@@ -30,6 +30,9 @@
     },
     "suggest": {
         "craftcms/yii2-adapter": "Required when running on Craft CMS 6 (usually provided by the Craft 6 project skeleton)."
+    },
+    "replace": {
+        "swishdigital/db-dump": "self.version"
     },
     "autoload": {
         "psr-4": {

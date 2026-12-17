@@ -4,22 +4,19 @@ A simple way to perform database backups in Craft CMS and store them in an asset
 
 **Version 6** is a from-scratch rebuild: same familiar features (web/cron trigger, console command, volume storage, revision pruning), but on modern Craft APIs and patterns—typed settings, volume handles instead of IDs (project-config friendly), a dedicated backup service, and proper HTTP/console responses. It runs on Craft 4, 5, and 6.
 
-Package: **`helloswish/craft-db-dump`** (commercial). This replaces the legacy free package `swishdigital/db-dump`, which is **end-of-life** (see below).
-
 The original idea was ported from the [Craft 2 Dump](https://github.com/putyourlightson/craft-dump) plugin with permission by [Ben Croker](https://github.com/putyourlightson).
 
 ## Requirements
 
 - Craft CMS 4.0+, 5.0+, or 6.0+
 - PHP 8.2+
-- Craft 6 projects should include `craftcms/yii2-adapter` (provided by the Craft 6 project skeleton)
-- A Craft Plugin Store license for production use (dev/staging trials are free)
+- Craft 6 projects should include [`craftcms/yii2-adapter`](https://craftcms.com/docs/6.x/extend/adapter.html) (provided by the Craft 6 project skeleton)
 
 ## Installation
 
 ### Plugin Store
 
-Search for “DB Dump” by Hello Swish / Swish Digital in the Control Panel Plugin Store, then **Try** or **Install** and purchase a license for production when ready.
+Search for “DB Dump” by Hello Swish / Swish Digital in the Control Panel Plugin Store and click **Install**.
 
 ### Composer
 
@@ -33,26 +30,17 @@ Then install in the Control Panel (**Settings → Plugins**) or:
 php craft plugin/install db-dump
 ```
 
-Enter your license key under **Settings → Plugins** when using the site in production.
+## Upgrading from `swishdigital/db-dump`
 
-## Migrating from `swishdigital/db-dump`
+Version 6 renames the package from `swishdigital/db-dump` to `helloswish/craft-db-dump` (still free and MIT-licensed). To upgrade:
 
-The free Packagist/Plugin Store package **`swishdigital/db-dump` is end-of-life.** New development continues only on `helloswish/craft-db-dump`.
+```bash
+composer remove swishdigital/db-dump
+composer require helloswish/craft-db-dump
+php craft up
+```
 
-1. Note your settings (key, volume, revisions) under **Settings → Plugins → DB Dump**.
-2. Remove the old package and require the new one:
-
-   ```bash
-   composer remove swishdigital/db-dump
-   composer require helloswish/craft-db-dump
-   php craft plugin/install db-dump
-   ```
-
-3. Re-apply settings if needed, then add a Plugin Store license for production.
-
-The plugin **handle** remains `db-dump`, so action URLs (`actions/db-dump`) and the console command (`php craft db-dump/backup`) stay the same. Volume settings that still use a numeric ID are migrated to handles automatically.
-
-Existing sites may keep running `swishdigital/db-dump` **5.x** indefinitely; that line will not receive Craft 6 support or further feature work.
+The plugin **handle** remains `db-dump`, so action URLs (`actions/db-dump`) and the console command (`php craft db-dump/backup`) stay the same. Composer `replace` prevents both packages from being installed together, and volume settings that still use a numeric ID are migrated to handles automatically.
 
 ## Configuration
 
@@ -113,8 +101,8 @@ Console backups skip the key check (use OS-level access control).
 ## Notes
 
 - Volume is stored as a **handle** (project-config friendly). Legacy numeric volume IDs are migrated automatically.
-- Action URL `actions/db-dump` and console command `db-dump/backup` match the previous free plugin.
+- Action URL `actions/db-dump` and console command `db-dump/backup` are unchanged from 5.x.
 
 ## License
 
-Proprietary (Craft Plugin Store license) — Brought to you by [Swish Digital](https://helloswish.com) / Hello Swish.
+MIT — Brought to you by [Swish Digital](https://helloswish.com) / Hello Swish.

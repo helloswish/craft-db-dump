@@ -16,7 +16,7 @@ The original idea was ported from the [Craft 2 Dump](https://github.com/putyourl
 
 ### Plugin Store
 
-Search for “DB Dump” by Hello Swish / Swish Digital in the Control Panel Plugin Store and click **Install**.
+Search for “DB Dump” by Swish Digital in the Control Panel Plugin Store and click **Install**.
 
 ### Composer
 
@@ -105,4 +105,4 @@ Console backups skip the key check (use OS-level access control).
 
 ## License
 
-MIT — Brought to you by [Swish Digital](https://helloswish.com) / Hello Swish.
+MIT — Brought to you by [Swish Digital](https://helloswish.com).

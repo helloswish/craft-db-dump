@@ -10,7 +10,7 @@ The original idea was ported from the [Craft 2 Dump](https://github.com/putyourl
 
 - Craft CMS 4.0+, 5.0+, or 6.0+
 - PHP 8.2+
-- Craft 6 projects should include [`craftcms/yii2-adapter`](https://craftcms.com/docs/6.x/extend/adapter.html) (provided by the Craft 6 project skeleton)
+- Craft 6 projects require [`craftcms/yii2-adapter`](https://craftcms.com/docs/6.x/extend/adapter.html) (already included on upgraded Craft 5 → 6 sites; on a fresh Craft 6 install, add it with `composer require craftcms/yii2-adapter`)
 
 ## Installation
 
